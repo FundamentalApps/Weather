@@ -1,3 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: FundamentalOS
+ */
+
 package org.fundamentalos.weather.weather.provider.fos
 
 import org.fundamentalos.weather.weather.domain.AirQuality
@@ -59,6 +63,7 @@ private fun FosSnapshot.toDomain(providerId: String): WeatherSnapshot = WeatherS
         city = location.city,
         province = location.province,
         country = location.country,
+        timeZone = location.timezone,
     ),
     current = current.toDomain(),
     daily = daily.map { it.toDomain() },

@@ -1,3 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: FundamentalOS
+ */
+
 package org.fundamentalos.weather.ipc
 
 import android.content.Context
@@ -21,6 +25,12 @@ data class CachedWeather(
     val locationName: String?,
     val observationTimeMillis: Long,
     val validUntilMillis: Long,
+    // Today's range for the lock screen; null before a forecast is fetched. The day is there because a
+    // cached range is wrong after midnight.
+    val todayTempMaxCelsius: Int? = null,
+    val todayTempMinCelsius: Int? = null,
+    val todayEpochDay: Long? = null,
+    val todayTimeZone: String? = null,
     // Tomorrow's forecast for the weather-clock at-a-glance; null before a forecast is fetched.
     val tomorrowTempMaxCelsius: Int? = null,
     val tomorrowTempMinCelsius: Int? = null,

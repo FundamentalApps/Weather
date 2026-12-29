@@ -1,3 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: FundamentalOS
+ */
+
 package org.fundamentalos.weather.weather.domain
 
 import kotlinx.datetime.Instant
@@ -22,6 +26,8 @@ data class WeatherLocation(
     val city: String? = null,
     val province: String? = null,
     val country: String? = null,
+    /** Name of its time zone in the tz database; the days of the forecast begin and end there. */
+    val timeZone: String? = null,
 )
 
 data class CurrentWeather(

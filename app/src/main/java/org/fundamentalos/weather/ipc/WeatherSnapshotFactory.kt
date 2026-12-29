@@ -1,3 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: FundamentalOS
+ */
+
 package org.fundamentalos.weather.ipc
 
 import android.app.PendingIntent
@@ -89,6 +93,7 @@ internal object WeatherSnapshotFactory {
         val code = current.condition.iconCode
         val now = System.currentTimeMillis()
         // daily[0] is today, daily[1] tomorrow -- feeds the lock-screen at-a-glance forecast.
+        val today = domain.daily.firstOrNull()
         val tomorrow = domain.daily.getOrNull(1)
         return CachedWeather(
             // The app is Celsius-only; it has no temperature-unit setting, so useCelsius is always true.
@@ -101,6 +106,10 @@ internal object WeatherSnapshotFactory {
             locationName = domain.location.name,
             observationTimeMillis = parseTimeMillis(current.observedAt) ?: now,
             validUntilMillis = now + VALID_FOR_MILLIS,
+            todayTempMaxCelsius = today?.tempMaxCelsius,
+            todayTempMinCelsius = today?.tempMinCelsius,
+            todayEpochDay = today?.date?.toEpochDays()?.toLong(),
+            todayTimeZone = domain.location.timeZone,
             tomorrowTempMaxCelsius = tomorrow?.tempMaxCelsius,
             tomorrowTempMinCelsius = tomorrow?.tempMinCelsius,
             tomorrowConditionCode = tomorrow?.dayCondition?.iconCode,
@@ -138,6 +147,16 @@ internal object WeatherSnapshotFactory {
             putLong("observationTimeMillis", cached.observationTimeMillis)
             putLong("validUntilMillis", cached.validUntilMillis)
             putParcelable("tapIntent", launchIntent(app))
+            // Today's range for the lock screen; absent keys mean that it is not known.
+            val todayMax = cached.todayTempMaxCelsius
+            val todayMin = cached.todayTempMinCelsius
+            val todayEpochDay = cached.todayEpochDay
+            if (todayMax != null && todayMin != null && todayEpochDay != null) {
+                putInt("todayTempMax", todayMax)
+                putInt("todayTempMin", todayMin)
+                putLong("todayEpochDay", todayEpochDay)
+                putString("todayTimeZone", cached.todayTimeZone)
+            }
             // Tomorrow's forecast for the weather-clock at-a-glance; absent keys mean no card.
             val tomorrowMax = cached.tomorrowTempMaxCelsius
             val tomorrowMin = cached.tomorrowTempMinCelsius
