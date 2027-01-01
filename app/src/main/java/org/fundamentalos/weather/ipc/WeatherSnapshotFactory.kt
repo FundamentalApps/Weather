@@ -24,6 +24,7 @@ import org.fundamentalos.weather.ui.theme.hot
 import org.fundamentalos.weather.ui.theme.moon
 import org.fundamentalos.weather.ui.theme.rain
 import org.fundamentalos.weather.ui.theme.sun
+import org.fundamentalos.weather.weather.domain.PrecipitationType
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -95,6 +96,7 @@ internal object WeatherSnapshotFactory {
         // daily[0] is today, daily[1] tomorrow -- feeds the lock-screen at-a-glance forecast.
         val today = domain.daily.firstOrNull()
         val tomorrow = domain.daily.getOrNull(1)
+        val precipitation = domain.minutelyPrecipitation?.start
         return CachedWeather(
             // The app is Celsius-only; it has no temperature-unit setting, so useCelsius is always true.
             temperature = current.tempCelsius.toDouble(),
@@ -110,6 +112,8 @@ internal object WeatherSnapshotFactory {
             todayTempMinCelsius = today?.tempMinCelsius,
             todayEpochDay = today?.date?.toEpochDays()?.toLong(),
             todayTimeZone = domain.location.timeZone,
+            precipitationStartsAtMillis = precipitation?.time?.toEpochMilliseconds(),
+            precipitationIsSnow = precipitation?.type == PrecipitationType.Snow,
             tomorrowTempMaxCelsius = tomorrow?.tempMaxCelsius,
             tomorrowTempMinCelsius = tomorrow?.tempMinCelsius,
             tomorrowConditionCode = tomorrow?.dayCondition?.iconCode,
@@ -156,6 +160,10 @@ internal object WeatherSnapshotFactory {
                 putInt("todayTempMin", todayMin)
                 putLong("todayEpochDay", todayEpochDay)
                 putString("todayTimeZone", cached.todayTimeZone)
+            }
+            cached.precipitationStartsAtMillis?.let {
+                putLong("precipitationStartsAtMillis", it)
+                putBoolean("precipitationIsSnow", cached.precipitationIsSnow)
             }
             // Tomorrow's forecast for the weather-clock at-a-glance; absent keys mean no card.
             val tomorrowMax = cached.tomorrowTempMaxCelsius

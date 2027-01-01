@@ -31,6 +31,9 @@ data class CachedWeather(
     val todayTempMinCelsius: Int? = null,
     val todayEpochDay: Long? = null,
     val todayTimeZone: String? = null,
+    // When rain or snow starts within the next two hours; null if it does not, already has, or is not known.
+    val precipitationStartsAtMillis: Long? = null,
+    val precipitationIsSnow: Boolean = false,
     // Tomorrow's forecast for the weather-clock at-a-glance; null before a forecast is fetched.
     val tomorrowTempMaxCelsius: Int? = null,
     val tomorrowTempMinCelsius: Int? = null,

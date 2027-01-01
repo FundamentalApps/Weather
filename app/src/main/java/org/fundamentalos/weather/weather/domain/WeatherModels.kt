@@ -89,6 +89,10 @@ data class MinutelyPrecipitation(
 ) {
     val willPrecipitateSoon: Boolean
         get() = intervals.any { it.precipMillimeters > 0.0 }
+
+    /** The first interval with rain or snow after a dry one; null if it is already falling, or stays dry. */
+    val start: MinutelyInterval?
+        get() = intervals.firstOrNull { it.precipMillimeters > 0.0 }?.takeIf { it !== intervals.first() }
 }
 
 data class MinutelyInterval(
